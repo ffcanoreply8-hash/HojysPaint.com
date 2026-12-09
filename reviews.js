@@ -116,7 +116,7 @@
       loadStatus.dataset.kind = '';
       const nextOffset = reset ? 0 : offset;
       try {
-        const query = new URLSearchParams({select:'id,name,rating,review,created_at',approved:'eq.true',order:'created_at.desc,id.desc',limit:String(pageSize + 1),offset:String(nextOffset)});
+        const query = new URLSearchParams({select:'id,name,rating,review,created_at',approved:'eq.true',created_at:'gt.2026-12-09T22:32:12.197Z',order:'created_at.desc,id.desc',limit:String(pageSize + 1),offset:String(nextOffset)});
         const response = await request(endpoint + '?' + query, {cache:'no-store'});
         const rows = await response.json();
         if (!Array.isArray(rows)) throw new Error('Unexpected reviews response');
