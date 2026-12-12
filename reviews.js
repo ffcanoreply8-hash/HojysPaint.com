@@ -62,7 +62,7 @@
     if (privacy && !document.getElementById('hr-privacy')) {
       const notice = document.createElement('p');
       notice.id = 'hr-privacy';
-      notice.textContent = "Customer reviews: your display name, rating and review are stored using Supabase. Submitted reviews are available to Hojy's for moderation; approved reviews are published on this website. Do not include private information. To request removal, email m.zadehhojy@yahoo.com with the review details.";
+      notice.textContent = "Customer reviews: your display name, rating and review are stored using Supabase. Submitted reviews are available to Hojy's for moderation; approved reviews are published on this website. Do not include private information. To request removal, email hojysfourseasoncare@gmail.com with the review details.";
       privacy.append(notice);
     }
     const find = s => section.querySelector(s);
@@ -156,7 +156,7 @@
         status.textContent = 'Thank you! Your review was received and is awaiting approval. It will appear here once approved.';
       } catch (_) {
         status.dataset.kind = 'error';
-        status.textContent = 'We could not confirm your submission. Your text has been kept. Please try again later, or email m.zadehhojy@yahoo.com. If you retry, it may create a duplicate if the first request arrived.';
+        status.textContent = 'We could not confirm your submission. Your text has been kept. Please try again later, or email hojysfourseasoncare@gmail.com. If you retry, it may create a duplicate if the first request arrived.';
       } finally {
         submitting = false;
         submit.disabled = false;

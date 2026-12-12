@@ -170,7 +170,7 @@ if (quoteForm && formStatus) {
       quoteForm.reset();
     } catch (error) {
       formStatus.classList.add("error");
-      formStatus.textContent = "We couldn’t confirm your submission. Please email m.zadehhojy@yahoo.com or call 403-383-5452 instead.";
+      formStatus.textContent = "We couldn’t confirm your submission. Please email hojysfourseasoncare@gmail.com or call 403-383-5452 instead.";
     } finally {
       if (submitButton) { submitButton.disabled = false; submitButton.removeAttribute("aria-busy"); }
     }
