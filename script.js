@@ -182,3 +182,35 @@ if (currentYear) currentYear.textContent = String(new Date().getFullYear());
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeMenu();
 });
+
+
+// Completed project photo carousel; touch and keyboard scrolling remain native.
+(() => {
+  const carousel = document.querySelector(".work-carousel");
+  if (!carousel) return;
+  const track = carousel.querySelector(".work-photo-track");
+  const prev = carousel.querySelector("[data-work-prev]");
+  const next = carousel.querySelector("[data-work-next]");
+  if (!track || !prev || !next) return;
+  function syncControls() {
+    const max = Math.max(0, track.scrollWidth - track.clientWidth);
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= max - 2;
+  }
+  function move(direction) {
+    const first = track.querySelector(".work-photo-slot");
+    if (!first) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const distance = first.getBoundingClientRect().width + gap;
+    track.scrollBy({
+      left: direction * distance,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+    });
+  }
+  prev.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+  track.addEventListener("scroll", syncControls, { passive:true });
+  window.addEventListener("resize", syncControls);
+  if ("ResizeObserver" in window) new ResizeObserver(syncControls).observe(track);
+  syncControls();
+})();
