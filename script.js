@@ -144,16 +144,49 @@ if (tiltCard && !reduced && window.matchMedia("(pointer: fine)").matches) {
 
 const quoteForm = $("#quoteForm");
 const formStatus = $("#formStatus");
+let quoteSecurityWidget = null;
+
+window.hojyRenderQuoteSecurity = function () {
+  const security = document.getElementById("quote-security");
+  if (!security || !window.turnstile || quoteSecurityWidget !== null) return;
+  try {
+    quoteSecurityWidget = window.turnstile.render(security, {
+      sitekey: security.dataset.sitekey,
+      action: "submit_quote",
+      theme: "light",
+      size: security.clientWidth < 300 ? "compact" : "flexible",
+      "refresh-expired": "auto",
+      "refresh-timeout": "auto",
+      retry: "auto"
+    });
+  } catch (_) {
+    // If the verification widget cannot load, keep the contact alternatives available.
+  }
+};
+
 if (quoteForm && formStatus) {
+  const resetSecurity = () => {
+    if (quoteSecurityWidget !== null && window.turnstile) {
+      try { window.turnstile.reset(quoteSecurityWidget); } catch (_) {}
+    }
+  };
+
   quoteForm.addEventListener("submit", async event => {
     event.preventDefault();
     if (!quoteForm.reportValidity()) return;
     const submitButton = $('button[type="submit"]', quoteForm);
+    if (submitButton?.disabled) return;
     const formData = new FormData(quoteForm);
     if (formData.get("_honey")) return;
-    if (submitButton) { submitButton.disabled = true; submitButton.setAttribute("aria-busy", "true"); }
     formStatus.className = "form-status";
-    formStatus.textContent = "Sending your request…";
+    const token = formData.get("cf-turnstile-response");
+    if (typeof token !== "string" || !token.trim()) {
+      formStatus.classList.add("error");
+      formStatus.textContent = "Please complete the security verification before submitting. If it does not load, call or email us directly.";
+      return;
+    }
+    if (submitButton) { submitButton.disabled = true; submitButton.setAttribute("aria-busy", "true"); }
+    formStatus.textContent = "Saving your quote request…";
     try {
       const response = await fetch(quoteForm.action, {
         method: "POST",
@@ -161,17 +194,49 @@ if (quoteForm && formStatus) {
         headers: { "Accept": "application/json" }
       });
       let result = {};
-      try { result = await response.json(); } catch (_) { /* Service may return non-JSON errors. */ }
-      if (!response.ok || result.success === "false" || result.success === false) {
-        throw new Error("Submission was not confirmed.");
+      try { result = await response.json(); } catch (_) {}
+      if (!response.ok || result.success !== true) {
+        const safeErrors = [
+          "Please check all required fields.",
+          "Please complete the security verification.",
+          "Security verification failed.",
+          "Please upload a JPG, PNG or WebP under 5 MB.",
+          "Invalid image.",
+          "Photo upload failed.",
+          "Request too large."
+        ];
+        const message = safeErrors.includes(result.error) ? result.error : "We couldn’t save your request. Please contact us at hojysfourseasoncare@gmail.com or 403-383-5452.";
+        formStatus.classList.add("error");
+        formStatus.textContent = message;
+        return;
       }
+
+      // The database has confirmed the request. Send the existing email notification separately.
+      formStatus.textContent = "Request saved. Sending email notification…";
+      formData.delete("cf-turnstile-response");
+      formData.set("quote_request_id", result.request_id || "");
+      let emailConfirmed = false;
+      try {
+        const notification = await fetch(quoteForm.dataset.emailAction, {
+          method: "POST",
+          body: formData,
+          headers: { "Accept": "application/json" },
+          signal: AbortSignal.timeout(20000)
+        });
+        let emailResult = {};
+        try { emailResult = await notification.json(); } catch (_) {}
+        emailConfirmed = notification.ok && (emailResult.success === true || emailResult.success === "true");
+      } catch (_) {}
       formStatus.classList.add("success");
-      formStatus.textContent = "Your request was submitted. Thank you! We’ll contact you using the information provided.";
+      formStatus.textContent = emailConfirmed
+        ? "Your request was submitted. Thank you! We’ll contact you using the information provided."
+        : "Your request was saved successfully. Thank you! We’ll review it and contact you; there is no need to resubmit.";
       quoteForm.reset();
-    } catch (error) {
+    } catch (_) {
       formStatus.classList.add("error");
-      formStatus.textContent = "We couldn’t confirm your submission. Please email hojysfourseasoncare@gmail.com or call 403-383-5452 instead.";
+      formStatus.textContent = "We couldn’t confirm your request was saved. Please contact us at hojysfourseasoncare@gmail.com or 403-383-5452 before submitting again.";
     } finally {
+      resetSecurity();
       if (submitButton) { submitButton.disabled = false; submitButton.removeAttribute("aria-busy"); }
     }
   });
