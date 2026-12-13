@@ -99,7 +99,7 @@ function closeLightbox() {
   if (lightbox && lightbox.open) lightbox.close();
 }
 if (lightbox && lightboxImage && lightboxTitle && typeof lightbox.showModal === "function") {
-  $(".project, .work-photo-preview").forEach(project => {
+  $$(".project, .work-photo-preview").forEach(project => {
     project.addEventListener("click", () => {
       const image = $("img", project);
       if (!image) return;
