@@ -379,3 +379,13 @@ footer { background:linear-gradient(125deg,#0b2029,#172f35); padding:64px 0 30px
 @media(prefers-reduced-motion:reduce) {
   .service-card:hover,.process-grid li:hover,.button:hover,.nav-cta:hover { transform:none; }
 }
+
+/* Keep narrow-screen content within the usable viewport, including scrollbar space. */
+@media(max-width:360px) {
+  body { min-width:0; }
+  .nav-wrap { gap:10px; }
+  .site-header .button { min-width:0; white-space:normal; }
+}
+@media(min-width:921px) and (max-width:1280px) {
+  .floating-note { right:0; }
+}
