@@ -21,7 +21,7 @@ function inspect(frame, page, target){
 }
 function load(frame, page, width){return new Promise((resolve,reject)=>{
  frame.style.width=width+'px';
- frame.onload=()=>{frame.onload=null;setTimeout(()=>{try{resolve(inspect(frame,page,width))}catch(e){reject(e)}},350);};
+ frame.onload=()=>{frame.onload=null; const d=frame.contentDocument; const l=[...d.querySelectorAll('link[rel=stylesheet]')].find(e=>e.getAttribute('href').includes('growth.css')); if(l){l.onload=()=>setTimeout(()=>{try{resolve(inspect(frame,page,width))}catch(e){reject(e)}},350);l.onerror=()=>reject(new Error('Updated stylesheet failed to load'));l.href=l.href.split('?')[0]+'?qa=e6e4ebee';}else {reject(new Error('growth.css missing'));}};
  frame.src=page+(page.includes('?')?'&':'?')+'qa=layout';
  setTimeout(()=>reject(new Error('timeout '+page+' '+width)),12000);
 })}
