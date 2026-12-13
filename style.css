@@ -2076,3 +2076,37 @@ footer {
   .work-carousel-arrow { width:44px; height:44px; }
   .work-carousel-help { max-width:180px; }
 }
+
+
+/* Service example photos */
+.work-photo-slot { aspect-ratio:auto; }
+.work-photo-preview {
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  height:100%;
+  border:0;
+  padding:0;
+  background:var(--cream);
+  cursor:zoom-in;
+  text-align:left;
+}
+.work-photo-preview img {
+  width:100%;
+  height:auto;
+  aspect-ratio:3/2;
+  object-fit:contain;
+  background:#e8e4dc;
+}
+.work-photo-caption {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 18px;
+  gap:12px;
+  color:var(--navy);
+  font-size:.91rem;
+}
+.work-photo-caption > span { color:var(--green2); font-size:1.15rem; }
+.work-photo-preview:hover .work-photo-caption { color:var(--green2); }
+.work-photo-preview:focus-visible { outline:2px solid var(--green2); outline-offset:-3px; }
